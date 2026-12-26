@@ -46,8 +46,9 @@
     if (el) el.setAttribute("content", value);
   }
 
-  function card(key, t) {
+  function card(key, t, lang) {
     const p = t.products[key];
+    const slug = key === "calm-wall-collection" ? "calm-wall" : key;
     const images = p.alts
       .map((alt, i) => '<figure class="print"><img src="images/' + key + "/" + String(i + 1).padStart(2, "0") + '.jpg" alt="' + alt + '" loading="lazy" decoding="async"><figcaption>' + alt + "</figcaption></figure>")
       .join("");
@@ -68,7 +69,7 @@
           '<div class="bundle-images">' + images + "</div>" +
           '<div class="bundle-body">' +
             '<p class="eyebrow">' + p.badge + "</p>" +
-            "<h3>" + p.name + "</h3>" +
+            '<h3><a href="/' + lang + '/collections/' + slug + '/">' + p.name + '</a></h3>' +
             "<p>" + p.description + "</p>" +
             '<div class="price"><strong>' + p.price.eur + "</strong><span>" + p.save + "</span></div>" +
             '<button class="button" type="button" onclick="buy(\'' + key + '\')">' + p.buyBundle + "</button>" +
@@ -81,7 +82,7 @@
       '<article class="product">' +
         '<div class="product-images">' + images + "</div>" +
         '<div class="product-body">' +
-          "<h3>" + p.name + "</h3>" +
+          '<h3><a href="/' + lang + '/collections/' + slug + '/">' + p.name + '</a></h3>' +
           "<p>" + p.description + "</p>" +
           '<div class="price"><strong>' + p.price.eur + "</strong><span>" + p.count + "</span></div>" +
           '<button class="button" type="button" onclick="buy(\'' + key + '\')">' + p.buy + "</button>" +
@@ -335,7 +336,7 @@
     text("collectionsTitle", t.collections.title);
     text("collectionsIntro", t.collections.intro);
     document.getElementById("products").innerHTML = ORDER.map(function (key) {
-      return card(key, t);
+      return card(key, t, lang);
     }).join("");
 
     text("sizesEyebrow", t.sizes.eyebrow);

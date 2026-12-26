@@ -14,7 +14,8 @@ const LINKS = {
 const CONTACT_EMAIL = "yannickhoundonou11@gmail.com";
 
 function currentT() {
-  const lang = document.documentElement.lang || "en";
+  const raw = document.documentElement.lang || "en";
+  const lang = raw === "pt-PT" ? "pt" : raw;
   return (window.I18N && window.I18N[lang]) || window.I18N.en;
 }
 
