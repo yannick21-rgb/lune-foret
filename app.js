@@ -9,8 +9,32 @@
     chambre: "mockups/rooms/chambre.jpg",
     cuisine: "mockups/rooms/cuisine.jpg",
   };
+  // Coins réels du cadre / de la toile dans chaque photo 1200x1500,
+  // ordre [haut-gauche, haut-droit, bas-droit, bas-gauche].
+  const ROOM_ART = {
+    salon: {
+      quad: [[389.4, 157.8], [838.8, 154.8], [838.8, 768.6], [388.8, 768.6]],
+      fit: "contain",
+      margin: 0.97,
+    },
+    chambre: {
+      quad: [[373.6, 88.9], [978.5, 94.9], [968.2, 941.5], [383.5, 949.1]],
+      fit: "contain",
+      margin: 0.97,
+    },
+    cuisine: {
+      quad: [[67.5, 228.8], [707.2, 322.5], [705, 979.5], [63, 1041]],
+      fit: "cover",
+      margin: 1,
+    },
+  };
+  const STAGE_W = 1200;
+  const STAGE_H = 1500;
+  const ART_BASE_W = 240;
+  const ART_BASE_H = 300;
   const viewerState = { room: "salon", collection: "moon-mountain", print: 0 };
   let roomsPreloaded = false;
+  let projectionResizeBound = false;
 
   function text(id, value) {
     const el = document.getElementById(id);
@@ -75,6 +99,126 @@
     });
   }
 
+  function dist(a, b) {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+
+  function homography(from, to) {
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const x = from[i][0];
+      const y = from[i][1];
+      const X = to[i][0];
+      const Y = to[i][1];
+      A.push([x, y, 1, 0, 0, 0, -X * x, -X * y]);
+      b.push(X);
+      A.push([0, 0, 0, x, y, 1, -Y * x, -Y * y]);
+      b.push(Y);
+    }
+    const n = 8;
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+      }
+      if (Math.abs(A[piv][col]) < 1e-12) return null;
+      if (piv !== col) {
+        let tmp = A[col];
+        A[col] = A[piv];
+        A[piv] = tmp;
+        tmp = b[col];
+        b[col] = b[piv];
+        b[piv] = tmp;
+      }
+      const d = A[col][col];
+      for (let c = col; c < n; c++) A[col][c] /= d;
+      b[col] /= d;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = A[r][col];
+        if (!f) continue;
+        for (let c = col; c < n; c++) A[r][c] -= f * A[col][c];
+        b[r] -= f * b[col];
+      }
+    }
+    return [
+      [b[0], b[1], b[2]],
+      [b[3], b[4], b[5]],
+      [b[6], b[7], 1],
+    ];
+  }
+
+  function projectPoint(H, p) {
+    const x = p[0];
+    const y = p[1];
+    const w = H[2][0] * x + H[2][1] * y + H[2][2];
+    return [
+      (H[0][0] * x + H[0][1] * y + H[0][2]) / w,
+      (H[1][0] * x + H[1][1] * y + H[1][2]) / w,
+    ];
+  }
+
+  // Quad de l'impression 4:5 dans le repère de la photo (1200x1500).
+  function getPrintQuad(spec) {
+    const q = spec.quad;
+    if (spec.fit === "cover") return q;
+    const W = (dist(q[0], q[1]) + dist(q[3], q[2])) / 2;
+    const H = (dist(q[0], q[3]) + dist(q[1], q[2])) / 2;
+    const plane = homography([[0, 0], [W, 0], [W, H], [0, H]], q);
+    if (!plane) return q;
+    const margin = spec.margin || 0.97;
+    let iw = margin * W;
+    let ih = iw * 5 / 4;
+    if (ih > margin * H) {
+      ih = margin * H;
+      iw = ih * 4 / 5;
+    }
+    const xp = (W - iw) / 2;
+    const yp = (H - ih) / 2;
+    return [[xp, yp], [xp + iw, yp], [xp + iw, yp + ih], [xp, yp + ih]]
+      .map(function (p) { return projectPoint(plane, p); });
+  }
+
+  function applyProjection() {
+    const stage = document.getElementById("roomStage");
+    const el = document.getElementById("artProjection");
+    const spec = ROOM_ART[viewerState.room];
+    if (!stage || !el || !spec) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const sx = rect.width / STAGE_W;
+    const sy = rect.height / STAGE_H;
+    const printQuad = getPrintQuad(spec).map(function (p) {
+      return [p[0] * sx, p[1] * sy];
+    });
+    const H = homography(
+      [[0, 0], [ART_BASE_W, 0], [ART_BASE_W, ART_BASE_H], [0, ART_BASE_H]],
+      printQuad
+    );
+    if (!H) return;
+    // matrix3d est en ordre colonne : x' = h00*x + h01*y + h02, etc.
+    const m = [
+      H[0][0], H[1][0], 0, H[2][0],
+      H[0][1], H[1][1], 0, H[2][1],
+      0, 0, 1, 0,
+      H[0][2], H[1][2], 0, H[2][2],
+    ];
+    el.style.transform = "matrix3d(" + m.map(function (v) { return Number(v.toFixed(8)); }).join(",") + ")";
+  }
+
+  function bindProjectionResize() {
+    if (projectionResizeBound) return;
+    const stage = document.getElementById("roomStage");
+    if (!stage) return;
+    projectionResizeBound = true;
+    if (window.ResizeObserver) {
+      new ResizeObserver(applyProjection).observe(stage);
+    } else {
+      window.addEventListener("resize", applyProjection);
+    }
+  }
+
   function updateRoomViewer(t) {
     const product = t.products[viewerState.collection];
     if (!product) return;
@@ -100,6 +244,7 @@
     document.querySelectorAll("#artThumbs .art-thumb").forEach(function (btn) {
       btn.setAttribute("aria-pressed", Number(btn.dataset.index) === viewerState.print ? "true" : "false");
     });
+    applyProjection();
   }
 
   function renderRoomViewer(t) {
@@ -157,6 +302,7 @@
     });
 
     text("heroImageNote", t.hero.imageNote);
+    bindProjectionResize();
     updateRoomViewer(t);
     preloadRooms();
   }

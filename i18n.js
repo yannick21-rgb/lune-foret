@@ -20,12 +20,12 @@ window.I18N = {
       shop: "Shop the collections",
       sizes: "See sizes",
       note: "Instant digital download. Personal use only. No physical item is shipped.",
-      imageNote: "Pick a room and a print to see it framed on the wall.",
+      imageNote: "Pick a room and a print to see it hanging on the wall.",
       roomsLabel: "Room",
       rooms: { salon: "Living room", chambre: "Bedroom", cuisine: "Kitchen" },
       collectionLabel: "Collection",
       artLabel: "Print",
-      roomAlt: "Minimalist {room} with a framed print on the wall"
+      roomAlt: "Minimalist {room} with a print on the wall"
     },
     collections: {
       eyebrow: "Collections",
@@ -151,12 +151,12 @@ window.I18N = {
       shop: "Voir les collections",
       sizes: "Voir les tailles",
       note: "Téléchargement immédiat. Usage personnel uniquement. Aucun objet physique n’est expédié.",
-      imageNote: "Choisissez une pièce et un tableau pour voir le rendu encadré.",
+      imageNote: "Choisissez une pièce et un tableau pour voir le rendu sur le mur.",
       roomsLabel: "Pièce",
       rooms: { salon: "Salon", chambre: "Chambre", cuisine: "Cuisine" },
       collectionLabel: "Collection",
       artLabel: "Tableau",
-      roomAlt: "Intérieur minimaliste : {room}, avec un tableau encadré au mur"
+      roomAlt: "Intérieur minimaliste : {room}, avec un tableau au mur"
     },
     collections: {
       eyebrow: "Collections",
@@ -282,12 +282,12 @@ window.I18N = {
       shop: "Ver las colecciones",
       sizes: "Ver tamaños",
       note: "Descarga inmediata. Solo uso personal. No se envía ningún objeto físico.",
-      imageNote: "Elige una estancia y una estampa para verla enmarcada en la pared.",
+      imageNote: "Elige una estancia y una estampa para verla en la pared.",
       roomsLabel: "Estancia",
       rooms: { salon: "Salón", chambre: "Dormitorio", cuisine: "Cocina" },
       collectionLabel: "Colección",
       artLabel: "Estampa",
-      roomAlt: "Interior minimalista: {room}, con una estampa enmarcada en la pared"
+      roomAlt: "Interior minimalista: {room}, con una estampa en la pared"
     },
     collections: {
       eyebrow: "Colecciones",
@@ -413,12 +413,12 @@ window.I18N = {
       shop: "Ver as coleções",
       sizes: "Ver tamanhos",
       note: "Transferência imediata. Uso pessoal apenas. Nenhum artigo físico é enviado.",
-      imageNote: "Escolha um ambiente e uma impressão para vê-la emoldurada na parede.",
+      imageNote: "Escolha um ambiente e uma impressão para vê-la na parede.",
       roomsLabel: "Ambiente",
       rooms: { salon: "Sala", chambre: "Quarto", cuisine: "Cozinha" },
       collectionLabel: "Coleção",
       artLabel: "Impressão",
-      roomAlt: "Interior minimalista: {room}, com uma impressão emoldurada na parede"
+      roomAlt: "Interior minimalista: {room}, com uma impressão na parede"
     },
     collections: {
       eyebrow: "Coleções",
@@ -543,12 +543,12 @@ window.I18N = {
       shop: "Scopri le collezioni",
       sizes: "Vedi le dimensioni",
       note: "Download immediato. Uso personale solo. Nessun oggetto fisico viene spedito.",
-      imageNote: "Scegli una stanza e una stampa per vederla incorniciata alla parete.",
+      imageNote: "Scegli una stanza e una stampa per vederla appesa alla parete.",
       roomsLabel: "Stanza",
       rooms: { salon: "Soggiorno", chambre: "Camera da letto", cuisine: "Cucina" },
       collectionLabel: "Collezione",
       artLabel: "Stampa",
-      roomAlt: "Interno minimalista: {room}, con una stampa incorniciata alla parete"
+      roomAlt: "Interno minimalista: {room}, con una stampa alla parete"
     },
     collections: {
       eyebrow: "Collezioni",
